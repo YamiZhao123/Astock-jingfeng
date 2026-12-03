@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 选股结果（运行时生成）
+output/*.csv
+output/*.json
+output/*.xlsx
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+*.log

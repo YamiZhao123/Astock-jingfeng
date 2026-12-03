@@ -1,0 +1,8 @@
+# -*- coding: utf-8 -*-
+# A股「敬峰」选股系统依赖
+# 安装: pip install -r requirements.txt
+
+akshare>=1.12.0        # A股行情/资金流/板块/宏观数据（基于东方财富等公开接口）
+pandas>=2.0.0          # 数据处理
+numpy>=1.24.0          # 数值计算
+tqdm>=4.65.0           # 进度条
