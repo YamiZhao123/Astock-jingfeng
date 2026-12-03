@@ -111,3 +111,11 @@ OUTPUT_FILENAME = "selected_stocks.csv"
 # 网络请求重试
 REQUEST_RETRIES = 3
 REQUEST_TIMEOUT = 15
+
+# ---------------------------------------------------------------------------
+# 六、业绩追踪参数
+# ---------------------------------------------------------------------------
+PERFORMANCE_LEDGER = "performance_ledger.csv"  # 选股台账文件名（在 OUTPUT_DIR 下）
+PERF_LOOKBACK_DAYS = 120       # 回填收益时拉取历史K线的天数（需 > 最大持有周期）
+PERF_HOLD_DAYS = (1, 3, 5)     # 统计的持有周期（交易日），可按需增删
+AUTO_RECORD = True             # main.py 选股后是否自动记录到台账

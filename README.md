@@ -91,7 +91,64 @@ python main.py --no-macro            # 关闭宏观风控（与原策略对比�
 
 ---
 
-## 三、参数配置
+## 三、业绩追踪：胜率与回撤（本仓库新增 ⭐）
+
+选股不是终点——**哪些参数真正赚钱、回撤多大，需要用历史结果说话**。本模块把每次选股记录下来，回填后续收益，自动统计胜率与回撤，并支持**按参数组合分组对比**，方便你针对性调整策略。
+
+### 工作流程
+
+```
+每次运行 main.py 选股
+   │  自动记录到台账（日期/代码/入选价/参数组合）
+   ▼
+output/performance_ledger.csv
+   │  python track.py update  →  用历史K线回填 T+1/T+3/T+5 收益
+   ▼
+python track.py report  →  胜率 / 盈亏比 / 最大回撤 / 分组对比
+```
+
+### 常用命令
+
+```bash
+# 1. 选股（会自动把结果记入台账，可反复用不同参数跑）
+python main.py --ma-mode all
+python main.py --ma-mode any --no-gap     # 换一组参数，台账会打不同标签
+
+# 2. 积累几天后，回填这些选股的后续收益
+python track.py update
+
+# 3. 查看胜率与回撤报告
+python track.py report              # 默认按 T+5 统计
+python track.py report --hold 3     # 按 T+3 统计
+python track.py show                # 查看原始台账
+python track.py clear --yes         # 清空台账重新开始
+
+# 4. 没有实盘数据时，先生成模拟数据看报告长什么样
+python track.py demo
+```
+
+### 报告指标说明
+
+| 指标 | 含义 |
+|------|------|
+| **胜率** | 持有期内收益 > 0 的选股占比，分 T+1 / T+3 / T+5 |
+| **盈亏比** | 平均盈利 ÷ 平均亏损绝对值，>1 表示赚多亏少 |
+| **个股平均浮亏** | 入选后持有期内最大浮亏，衡量单票风险 |
+| **策略最大回撤** | 把每个选股日的等权组合收益串成净值曲线，峰值到谷值的最大跌幅 |
+| **期末净值** | 期初 1.0 起算，复利累计到最新 |
+| **参数组合对比** | 不同 `MA/GAP/MACRO/CAP` 配置各自的胜率、收益、回撤、净值，直接看出哪组参数最优 |
+
+### 如何针对性调整
+
+1. 用不同参数组合跑选股（`--ma-mode`、`--no-gap`、`--no-macro`、`--max-cap`），台账会自动用不同标签区分
+2. 运行 `python track.py update` 回填收益，再 `python track.py report` 看分组表
+3. 对比各组的**胜率、盈亏比、策略最大回撤、期末净值**，把表现最好的那组参数设为 `config.py` 默认值
+
+> 建议至少积累 20+ 个选股日、每组 30+ 样本再下结论，样本太少偶然性大。
+
+---
+
+## 四、参数配置
 
 所有参数集中在 [`config.py`](config.py)，常用调整：
 
@@ -106,14 +163,17 @@ python main.py --no-macro            # 关闭宏观风控（与原策略对比�
 | `COMMODITY_DROP_WARN_PCT` | `-5.0` | 商品 5 日跌幅预警线 |
 | `MACRO_RISK_THRESHOLD` | 见配置 | 宏观风险等级阈值 |
 | `TOP_N` | `30` | 输出数量 |
+| `AUTO_RECORD` | `True` | 选股后是否自动记入业绩台账 |
+| `PERF_HOLD_DAYS` | `(1,3,5)` | 胜率统计的持有周期 |
 
 ---
 
-## 四、项目结构
+## 五、项目结构
 
 ```
 Astock-jingfeng/
 ├── main.py                 # 主入口（命令行）
+├── track.py                # ⭐ 业绩追踪入口（胜率/回撤）
 ├── config.py               # 全局配置
 ├── requirements.txt        # 依赖
 ├── core/
@@ -122,15 +182,16 @@ Astock-jingfeng/
 │   ├── technical.py        # 技术面：均线 + 跳空缺口
 │   ├── capital_flow.py     # 资金面 + 板块
 │   ├── macro.py            # ⭐ 宏观风控
-│   └── screener.py         # 总调度 + 评分 + 输出
+│   ├── screener.py         # 总调度 + 评分 + 输出
+│   └── performance.py      # ⭐ 业绩追踪（台账/回填/胜率/回撤）
 ├── utils/
 │   └── helpers.py          # 工具函数
-└── output/                 # 选股结果
+└── output/                 # 选股结果 + 业绩台账
 ```
 
 ---
 
-## 五、仓库地址
+## 六、仓库地址
 
 本项目已发布至 [https://github.com/YamiZhao123/Astock-jingfeng](https://github.com/YamiZhao123/Astock-jingfeng)，可直接 `git clone` 获取源码。
 
@@ -144,7 +205,7 @@ git push origin main
 
 ---
 
-## 六、风险提示
+## 七、风险提示
 
 - 行情数据来自公开接口，可能存在**延迟或缺失**，重要决策请以交易所官方数据为准。
 - 均线、缺口、资金流均为**历史统计规律**，不代表未来表现。

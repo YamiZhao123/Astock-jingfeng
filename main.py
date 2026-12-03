@@ -9,6 +9,12 @@ A股「敬峰」选股系统 - 主入口
     python main.py --no-gap           # 关闭跳空缺口过滤
     python main.py --no-macro         # 关闭宏观风控（用于对比）
     python main.py --max-cap 500      # 市值上限改为 500 亿
+
+业绩追踪（胜率/回撤）:
+    python track.py update            # 回填选股后的收益
+    python track.py report            # 查看胜率与回撤报告
+    python track.py report --hold 3   # 按 T+3 统计
+    python track.py demo              # 生成模拟数据演示报告
 """
 import argparse
 import sys
@@ -18,9 +24,10 @@ import pandas as pd
 import config
 from core import (
     DataFetcher, FundamentalFilter, TechnicalFilter,
-    CapitalFlowFilter, MacroGuard, StockScreener,
+    CapitalFlowFilter, MacroGuard, StockScreener, PerformanceTracker,
 )
-from utils.helpers import log
+from core.performance import make_params_tag
+from utils.helpers import log, today_str
 
 
 def build_parser():
@@ -92,6 +99,18 @@ def main():
 
     path = screener.save(df, args.output)
     print(f"\n结果文件: {path}")
+
+    # 自动记录到业绩台账（供后续统计胜率/回撤）
+    if getattr(config, "AUTO_RECORD", True):
+        try:
+            tracker = PerformanceTracker()
+            n = tracker.record(df, params=make_params_tag(), select_date=today_str())
+            if n:
+                print(f"已记录 {n} 条到业绩台账；后续运行 python track.py update 回填收益，")
+                print("再用 python track.py report 查看胜率与回撤。")
+        except Exception as e:  # noqa: BLE001 - 记账失败不影响选股主流程
+            log(f"业绩台账记录失败（不影响选股）: {e}", "WARN")
+
     print("⚠️ 免责声明: 结果由公开数据量化筛选生成，仅供参考，不构成投资建议。")
     return 0
 
