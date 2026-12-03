@@ -6,7 +6,7 @@ from utils.helpers import safe_float
 
 class TechnicalFilter:
     """
-    来自「股神大会」张敬峰的选股思路：
+    技术面筛选逻辑：
       1) 5日均线上穿 30/60/89 日均线（任一或全部）
       2) 强势股追加条件：存在向上跳空缺口且未回补
     """

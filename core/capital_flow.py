@@ -6,7 +6,7 @@ from utils.helpers import safe_float, log
 
 class CapitalFlowFilter:
     """
-    来自「股神大会」的资金思路：
+    资金面与板块筛选：
       当日资金流入大、涨幅居前列的板块中，按技术面思路选个股。
     实现上先计算热门板块成分股集合，避免逐只股票反查行业（提速）。
     """
